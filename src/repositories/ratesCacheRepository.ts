@@ -1,15 +1,13 @@
-import { supabase } from '../lib/supabase';
+
+import { pool } from '../lib/db';
 
 export const getCacheRate = async (base: string, target: string) => {
-  const { data, error } = await supabase
-    .from('rates_cache')
-    .select('*')
-    .eq('base', base)
-    .eq('target', target)
-    .single();
+  const result = await pool.query(
+    'SELECT * FROM rates_cache WHERE base = $1 AND target = $2 LIMIT 1',
+    [base, target]
+  );
 
-  if (error) return null;
-  return data;
+  return result.rows[0] ?? null;
 };
 
 export const saveCachedRate = async (
@@ -17,12 +15,13 @@ export const saveCachedRate = async (
   target: string,
   rate: number
 ) => {
-  const { error } = await supabase
-    .from('rates_cache')
-    .upsert(
-      { base, target, rate, updated_at: new Date().toISOString() },
-      { onConflict: 'base,target' }
-    );
-
-  if (error) throw error;
+  await pool.query(
+    `INSERT INTO rates_cache (base, target, rate, updated_at)
+     VALUES ($1, $2, $3, NOW())
+     ON CONFLICT (base, target)
+     DO UPDATE SET
+       rate = EXCLUDED.rate,
+       updated_at = EXCLUDED.updated_at`,
+    [base, target, rate]
+  );
 };
