@@ -1,10 +1,70 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getCurrencies, getRates } from "../../services/api";
 
 function Converter() {
     const [amount, setAmount] = useState("");
     const [fromCurrency, setFromCurrency] = useState("USD");
     const [toCurrency, setToCurrency] = useState("EUR");
+    const [currencies, setCurrencies] = useState<string[]>([]);
+    const [rate, setRate] = useState<number | null>(null);
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    // Загрузка списка валют
+    useEffect(() => {
+        const loadCurrencies = async () => {
+            try {
+                const data = await getCurrencies();
+                setCurrencies(data);
+            } catch (error) {
+                console.error("Ошибка загрузки валют:", error);
+                setError("Не удалось загрузить список валют");
+            }
+        };
+
+        loadCurrencies();
+    }, []);
+
+    // Загрузка курса валют
+    useEffect(() => {
+        const loadRate = async () => {
+            if (fromCurrency === toCurrency) {
+                setRate(1);
+                setError("");
+                return;
+            }
+
+            try {
+                setLoading(true);
+                setError("");
+
+                const data = await getRates(fromCurrency, [toCurrency]);
+
+                const currentRate = data.rates[toCurrency];
+
+                if (typeof currentRate !== "number") {
+                    throw new Error("Курс валюты не найден");
+                }
+
+                setRate(currentRate);
+            } catch (error) {
+                console.error("Ошибка загрузки курса:", error);
+                setRate(null);
+                setError("Не удалось загрузить курс валют");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        loadRate();
+    }, [fromCurrency, toCurrency]);
+
+    // Расчёт результата
+    const convertedAmount =
+        amount.trim() !== "" && Number(amount) >= 0 && rate !== null
+            ? Number(amount) * rate
+            : null;
 
     return (
         <main className="min-h-screen bg-slate-100 px-4 py-10">
@@ -41,11 +101,16 @@ function Converter() {
 
                             <select
                                 value={fromCurrency}
-                                onChange={(event) => setFromCurrency(event.target.value)}
+                                onChange={(event) =>
+                                    setFromCurrency(event.target.value)
+                                }
                                 className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none"
                             >
-                                <option value="USD">USD 🇺🇸</option>
-                                <option value="EUR">EUR 🇪🇺</option>
+                                {currencies.map((currency) => (
+                                    <option key={currency} value={currency}>
+                                        {currency}
+                                    </option>
+                                ))}
                             </select>
                         </div>
 
@@ -56,11 +121,16 @@ function Converter() {
 
                             <select
                                 value={toCurrency}
-                                onChange={(event) => setToCurrency(event.target.value)}
+                                onChange={(event) =>
+                                    setToCurrency(event.target.value)
+                                }
                                 className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none"
                             >
-                                <option value="EUR">EUR 🇪🇺</option>
-                                <option value="USD">USD 🇺🇸</option>
+                                {currencies.map((currency) => (
+                                    <option key={currency} value={currency}>
+                                        {currency}
+                                    </option>
+                                ))}
                             </select>
                         </div>
                     </div>
@@ -72,11 +142,38 @@ function Converter() {
                         Convert
                     </button>
 
-                    <div className="mt-3 rounded-xl bg-blue-50 p-4">
-                        <p className="text-xs text-slate-500">
-                            CONVERTED AMOUNT
+                    {loading && (
+                        <p className="mt-4 text-center text-sm text-slate-500">
+                            Loading exchange rate...
                         </p>
-                    </div>
+                    )}
+
+                    {error && (
+                        <p className="mt-4 text-center text-sm text-red-500">
+                            {error}
+                        </p>
+                    )}
+
+                    {rate !== null && !loading && !error && (
+                        <p className="mt-4 text-center text-sm text-slate-600">
+                            1 {fromCurrency} = {rate.toFixed(4)} {toCurrency}
+                        </p>
+                    )}
+
+                    {convertedAmount !== null &&
+                        rate !== null &&
+                        !loading &&
+                        !error && (
+                            <div className="mt-4 rounded-xl bg-blue-50 p-4 text-center">
+                                <p className="text-sm text-slate-500">
+                                    Converted amount
+                                </p>
+
+                                <p className="mt-1 text-2xl font-bold text-blue-700">
+                                    {convertedAmount.toFixed(2)} {toCurrency}
+                                </p>
+                            </div>
+                        )}
                 </div>
             </section>
         </main>
