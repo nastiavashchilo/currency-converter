@@ -37,3 +37,10 @@ export const findOrCreateUser = async (
 
   return await createUser(newUser);
 };
+
+export const findUser = async (
+  userId: string
+): Promise<User | null> => {
+  const user = await getUserById(userId);
+  return user;
+};

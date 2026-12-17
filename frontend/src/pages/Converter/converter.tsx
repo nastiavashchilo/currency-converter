@@ -28,12 +28,18 @@ function Converter() {
 
     // Загрузка курса валют
     useEffect(() => {
+        let cancelled = false;
         const loadRate = async () => {
+            
+            
             if (fromCurrency === toCurrency) {
-                setRate(1);
-                setError("");
+                if (!cancelled){
+                    setRate(1);
+                    setError("");
+                }
                 return;
-            }
+             }
+
 
             try {
                 setLoading(true);
@@ -47,17 +53,26 @@ function Converter() {
                     throw new Error("Курс валюты не найден");
                 }
 
-                setRate(currentRate);
+                if (!cancelled){
+                    setRate(currentRate);
+                }
             } catch (error) {
                 console.error("Ошибка загрузки курса:", error);
-                setRate(null);
-                setError("Не удалось загрузить курс валют");
+                if (!cancelled){
+                    setRate(null);
+                    setError("Не удалось загрузить курс валют");
+                }
             } finally {
-                setLoading(false);
+                if (!cancelled){
+                    setLoading(false);
+                }
             }
         };
 
         loadRate();
+        return() =>{
+            cancelled = true;
+        }
     }, [fromCurrency, toCurrency]);
 
     // Расчёт результата

@@ -22,7 +22,8 @@ const parseCurrency = (value: unknown): string | null => {
 };
 
 export const getRates = async (req: Request, res: Response) => {
-  const user = req.user;
+const baseCurrency = req.user?.base_currency ?? 'USD';
+const favorites = req.user?.favorites ?? [];
   const { base, targets } = req.query;
 
   // Проверяем базовую валюту
@@ -31,7 +32,7 @@ export const getRates = async (req: Request, res: Response) => {
   const finalBase =
     base !== undefined
       ? parsedBase
-      : (parseCurrency(user.base_currency) ?? 'USD');
+      : (parseCurrency(baseCurrency) ?? 'USD');
 
   if (!finalBase) {
     throw new AppError('Некорректный код базовой валюты', 400);
@@ -56,8 +57,8 @@ export const getRates = async (req: Request, res: Response) => {
     if (!finalTargets.every(isValidCurrency)) {
       throw new AppError('Некорректные коды валют в targets', 400);
     }
-  } else if (user.favorites.length > 0) {
-    finalTargets = user.favorites.map((value) => value.trim().toUpperCase());
+  } else if (favorites.length > 0) {
+    finalTargets = favorites.map((value) => value.trim().toUpperCase());
 
     if (!finalTargets.every(isValidCurrency)) {
       throw new AppError('Некорректные коды валют в избранном', 400);

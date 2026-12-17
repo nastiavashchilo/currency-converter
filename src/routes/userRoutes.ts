@@ -4,5 +4,6 @@ const router = Router();
 
 router.get('/user', getUser);
 
+
 router.post('/user', updateUser);
 export default router;
