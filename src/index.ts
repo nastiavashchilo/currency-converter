@@ -16,7 +16,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use(authMiddleware, userRoutes);
-app.use(authMiddleware, ratesRoutes);
+app.use('/api', authMiddleware, ratesRoutes);
 app.use('/api', currencyRoutes);
 
 app.get('/', (req: Request, res: Response) => {
