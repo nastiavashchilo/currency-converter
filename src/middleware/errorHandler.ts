@@ -1,13 +1,14 @@
+
 import { Request, Response, NextFunction } from 'express';
 import { AppError } from '../utils/AppError';
 
 export const errorHandler = (
-  err: Error,
-  req: Request,
+  err: Error & { status?: number; statusCode?: number },
+  _req: Request,
   res: Response,
   _next: NextFunction
 ) => {
-  console.error('Ошибка: ', err.message);
+  console.error(err.message);
 
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
@@ -15,5 +16,19 @@ export const errorHandler = (
     });
   }
 
-  res.status(500).json({ error: 'Что-то пошло не так' });
+  const status = err.status ?? err.statusCode;
+
+  if (
+    typeof status === 'number' &&
+    status >= 400 &&
+    status < 500
+  ) {
+    return res.status(status).json({
+      error: 'Некорректный запрос',
+    });
+  }
+
+  return res.status(500).json({
+    error: 'Что-то пошло не так',
+  });
 };

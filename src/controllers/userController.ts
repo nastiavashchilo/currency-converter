@@ -5,7 +5,10 @@ import {
   createUser,
 } from '../repositories/userRepository';
 import { v4 as uuidv4 } from 'uuid';
-import { isValidCurrencu, isValidFavorites } from '../utils/validators';
+import {
+  isValidCurrencu,
+  isValidFavorites,
+} from '../utils/validators';
 
 export const getUser = (req: Request, res: Response) => {
   const user = req.user ?? {
@@ -18,7 +21,8 @@ export const getUser = (req: Request, res: Response) => {
 
 export const updateUser = async (req: Request, res: Response) => {
   const user = req.user;
-  const { base_currency, favorites } = req.body;
+  const body = req.body ?? {};
+  const { base_currency, favorites } = body;
 
   if (base_currency !== undefined && !isValidCurrencu(base_currency)) {
     return res.status(400).json({
@@ -44,22 +48,22 @@ export const updateUser = async (req: Request, res: Response) => {
 
     const savedUser = await updateUserInDb(updatedUser);
     return res.json(savedUser);
-  } else {
-    const newUser = {
-      user_id: uuidv4(),
-      base_currency: base_currency ?? 'USD',
-      favorites: favorites ?? [],
-      created_at: now,
-      updated_at: now,
-    };
-
-    const savedUser = await createUser(newUser);
-
-    res.cookie('user_id', savedUser.user_id, {
-      httpOnly: true,
-      sameSite: 'lax',
-    });
-
-    return res.json(savedUser);
   }
+
+  const newUser = {
+    user_id: uuidv4(),
+    base_currency: base_currency ?? 'USD',
+    favorites: favorites ?? [],
+    created_at: now,
+    updated_at: now,
+  };
+
+  const savedUser = await createUser(newUser);
+
+  res.cookie('user_id', savedUser.user_id, {
+    httpOnly: true,
+    sameSite: 'lax',
+  });
+
+  return res.json(savedUser);
 };

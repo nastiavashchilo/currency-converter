@@ -1,9 +1,11 @@
+
 import { Request, Response } from 'express';
 import { fetchRates } from '../services/ratesServise';
 import { memoryCache } from '../lib/memoryCache';
 import { AppError } from '../utils/AppError';
 
 const MEMORY_TTL_MS = 5 * 60 * 1000;
+const MAX_TARGETS = 20;
 
 // Проверка формата кода валюты
 const isValidCurrency = (value: string): boolean => {
@@ -22,8 +24,8 @@ const parseCurrency = (value: unknown): string | null => {
 };
 
 export const getRates = async (req: Request, res: Response) => {
-const baseCurrency = req.user?.base_currency ?? 'USD';
-const favorites = req.user?.favorites ?? [];
+  const baseCurrency = req.user?.base_currency ?? 'USD';
+  const favorites = req.user?.favorites ?? [];
   const { base, targets } = req.query;
 
   // Проверяем базовую валюту
@@ -65,6 +67,17 @@ const favorites = req.user?.favorites ?? [];
     }
   } else {
     finalTargets = [];
+  }
+
+  // Убираем повторяющиеся валюты
+  finalTargets = [...new Set(finalTargets)];
+
+  // Ограничиваем количество целевых валют
+  if (finalTargets.length > MAX_TARGETS) {
+    throw new AppError(
+      `Можно указать не более ${MAX_TARGETS} целевых валют`,
+      400
+    );
   }
 
   // Если целевые валюты не указаны, возвращаем пустой список курсов
