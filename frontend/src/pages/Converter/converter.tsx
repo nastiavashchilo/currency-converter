@@ -150,13 +150,6 @@ function Converter() {
                         </div>
                     </div>
 
-                    <button
-                        type="button"
-                        className="mt-3 w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
-                    >
-                        Convert
-                    </button>
-
                     {loading && (
                         <p className="mt-4 text-center text-sm text-slate-500">
                             Loading exchange rate...
