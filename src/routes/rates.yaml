@@ -1,20 +1,31 @@
 /api/rates:
   get:
     summary: Получить курсы валют
-    description: Возвращает курсы для указанной базовой валюты и целей.
+    description: >-
+      Возвращает курсы для указанной базовой валюты и целевых валют.
+      Если base не указан, используется базовая валюта текущего пользователя.
+      Если targets не указан, используются избранные валюты пользователя.
     parameters:
       - in: query
         name: base
+        required: false
         schema:
           type: string
-        description: Базовая валюта (например, USD).
+          example: USD
+        description: >-
+          Базовая валюта. Если параметр отсутствует, используется
+          base_currency текущего пользователя.
       - in: query
         name: targets
+        required: false
         schema:
           type: string
-        description: Целевые валюты через запятую (например, EUR,GBP).
+          example: EUR,GBP
+        description: >-
+          Целевые валюты через запятую. Если параметр отсутствует,
+          используются favorites текущего пользователя.
     responses:
-      200:
+      '200':
         description: Успешный ответ
         content:
           application/json:
@@ -25,5 +36,39 @@
                   type: string
                   example: USD
                 rates:
-                type: object
-                example: { 'EUR': 0.88, 'GBP': 0.75 }
+                  type: object
+                  additionalProperties:
+                    type: number
+                  example:
+                    EUR: 0.88
+                    GBP: 0.75
+      '400':
+        description: Некорректные коды валют или параметры запроса
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                error:
+                  type: string
+                  example: Некорректный код базовой валюты
+      '404':
+        description: Базовая или целевая валюта не найдена
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                error:
+                  type: string
+                  example: Курс XYZ не найден
+      '503':
+        description: Сторонний API недоступен
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                error:
+                  type: string
+                  example: Сторонний API недоступен

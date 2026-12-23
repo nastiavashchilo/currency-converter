@@ -23,6 +23,12 @@
                   items:
                     type: string
                   example: [EUR, GBP]
+                created_at:
+                  type: string
+                  example: '2026-12-23T10:00:00.000Z'
+                updated_at:
+                  type: string
+                  example: '2026-12-23T10:00:00.000Z'
   post:
     summary: Обновить настройки пользователя
     description: Обновляет base_currency и favorites.
@@ -45,6 +51,31 @@
                 example: [USD, GBP]
     responses:
       '200':
-        description: Настройки обновлены
+        description: Настройки успешно обновлены
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: string
+                base_currency:
+                  type: string
+                  example: EUR
+                favorites:
+                  type: array
+                  items:
+                    type: string
+                created_at:
+                  type: string
+                updated_at:
+                  type: string
       '400':
         description: Ошибка валидации
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                error:
+                  type: string
