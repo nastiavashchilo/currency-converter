@@ -66,9 +66,11 @@ export const updateUser = async (req: Request, res: Response) => {
   const savedUser = await createUser(newUser);
 
   res.cookie('user_id', savedUser.user_id, {
-    httpOnly: true,
-    sameSite: 'lax',
-  });
+  httpOnly: true,
+  sameSite: 'lax',
+  secure: process.env.COOKIE_INSECURE !== '1',
+  maxAge: 365 * 24 * 60 * 60 * 1000,
+});
 
   return res.json(savedUser);
 };
