@@ -1,4 +1,3 @@
-
 import { Request, Response } from 'express';
 import {
   updateUser as updateUserInDb,
@@ -23,6 +22,12 @@ export const updateUser = async (req: Request, res: Response) => {
   const user = req.user;
   const body = req.body ?? {};
   const { base_currency, favorites } = body;
+
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length === 0 ) {
+    return res.status(400).json({
+      error: 'Тело запроса не должно быть пустым',
+    });
+  }
 
   if (base_currency !== undefined && !isValidCurrencu(base_currency)) {
     return res.status(400).json({
