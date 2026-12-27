@@ -1,9 +1,10 @@
+
 import { Request, Response } from 'express';
 import {
   updateUser as updateUserInDb,
   createUser,
 } from '../repositories/userRepository';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import {
   isValidCurrencu,
   isValidFavorites,
@@ -23,7 +24,12 @@ export const updateUser = async (req: Request, res: Response) => {
   const body = req.body ?? {};
   const { base_currency, favorites } = body;
 
-  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length === 0 ) {
+  if (
+    !body ||
+    typeof body !== 'object' ||
+    Array.isArray(body) ||
+    Object.keys(body).length === 0
+  ) {
     return res.status(400).json({
       error: 'Тело запроса не должно быть пустым',
     });
@@ -56,7 +62,7 @@ export const updateUser = async (req: Request, res: Response) => {
   }
 
   const newUser = {
-    user_id: uuidv4(),
+    user_id: randomUUID(),
     base_currency: base_currency ?? 'USD',
     favorites: favorites ?? [],
     created_at: now,
@@ -66,11 +72,11 @@ export const updateUser = async (req: Request, res: Response) => {
   const savedUser = await createUser(newUser);
 
   res.cookie('user_id', savedUser.user_id, {
-  httpOnly: true,
-  sameSite: 'lax',
-  secure: process.env.COOKIE_INSECURE !== '1',
-  maxAge: 365 * 24 * 60 * 60 * 1000,
-});
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.COOKIE_INSECURE !== '1',
+    maxAge: 365 * 24 * 60 * 60 * 1000,
+  });
 
   return res.json(savedUser);
 };
