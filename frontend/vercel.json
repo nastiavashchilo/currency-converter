@@ -1,0 +1,10 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://currency-converter-7vrv.onrender.com/api/:path*"
+    }
+  ]
+}
+
